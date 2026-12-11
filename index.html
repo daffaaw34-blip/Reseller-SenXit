@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>SENXIT RESELLER — Liquid Glass</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="./style.css">
+
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+</head>
+<body>
+
+  <div class="glass-orb-bg"></div>
+  <div id="toastContainer" class="toast-stack"></div>
+
+  <!-- LOGIN VIEW -->
+  <div id="loginContainer" class="app-shell login-shell">
+    <header class="glass-panel top-app-bar">
+      <div class="brand-cluster">
+        <div class="sx-badge">
+          <span class="sx-mono">SX</span>
+          <span class="sx-sub">RSL</span>
+        </div>
+        <div class="brand-meta">
+          <div class="brand-title-row">
+            <h1>Senxit Reseller</h1>
+            <span class="ver-pill">Glass UI</span>
+          </div>
+          <p>By <span>PikiiXiterz</span> • Reseller Key Access</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="vip-hero-banner">
+      <div>
+        <div class="vip-banner-title">SENXIT RESELLER</div>
+        <div class="vip-banner-sub">
+          <span>Generate &amp; Kelola Key</span>
+          <span class="vip-chip">VIP</span>
+        </div>
+      </div>
+      <i class="fa-solid fa-shield-halved banner-icon"></i>
+    </div>
+
+    <main class="glass-panel">
+      <div class="panel-content">
+        <div class="section-header-row no-top-pad">
+          <div class="section-bar-title">Autentikasi Reseller</div>
+          <span class="section-tag">Login</span>
+        </div>
+
+        <div class="field-group">
+          <label for="loginResellerKey">Reseller Key Anda</label>
+          <div class="glass-input-wrap">
+            <input type="text" id="loginResellerKey" placeholder="SENXIT-RSL-XXXXXXXX" autocomplete="off">
+            <i class="fa-solid fa-key"></i>
+          </div>
+        </div>
+
+        <button type="button" id="btnLoginReseller" class="btn-primary-glass" onclick="loginReseller()">
+          <i class="fa-solid fa-arrow-right-to-bracket"></i>
+          <span>Masuk</span>
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- DASHBOARD VIEW -->
+  <div id="dashboardContainer" class="app-shell hidden">
+    <header class="glass-panel top-app-bar">
+      <div class="brand-cluster">
+        <div class="sx-badge">
+          <span class="sx-mono">SX</span>
+          <span class="sx-sub">RSL</span>
+        </div>
+        <div class="brand-meta">
+          <div class="brand-title-row">
+            <h1 id="loggedResellerHeaderTitle">Reseller Panel</h1>
+            <span class="ver-pill" id="loggedResellerName">SENXIT-RSL</span>
+          </div>
+          <p>By <span>PikiiXiterz</span> • Partner Dashboard</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" class="glass-icon-btn danger-btn" onclick="logoutReseller()" title="Keluar">
+          <i class="fa-solid fa-right-from-bracket"></i>
+        </button>
+      </div>
+    </header>
+
+    <div class="vip-hero-banner">
+      <div>
+        <div class="vip-banner-title">SENXIT RESELLER</div>
+        <div class="vip-banner-sub">
+          <span>VIP &amp; FREE Key</span>
+          <span class="vip-chip">-1 Credit</span>
+        </div>
+      </div>
+      <i class="fa-solid fa-gem banner-icon"></i>
+    </div>
+
+    <section class="stats-strip">
+      <div class="glass-stat-card">
+        <i class="fa-solid fa-coins icon-warn"></i>
+        <div class="glass-stat-val text-warn" id="statMyCredit">0</div>
+        <span class="glass-stat-lbl">Sisa Credit</span>
+      </div>
+      <div class="glass-stat-card">
+        <i class="fa-solid fa-key"></i>
+        <div class="glass-stat-val" id="statMyTotalKeys">0</div>
+        <span class="glass-stat-lbl">Key Dibuat</span>
+      </div>
+      <div class="glass-stat-card">
+        <i class="fa-solid fa-circle-check"></i>
+        <div class="glass-stat-val text-green" id="statMyActiveKeys">0</div>
+        <span class="glass-stat-lbl">Key Active</span>
+      </div>
+    </section>
+
+    <!-- TAB 1: CREATE KEY -->
+    <main id="tabCreateView" class="glass-panel">
+      <div class="panel-content">
+        <div class="section-header-row no-top-pad">
+          <div class="section-bar-title">Create User Key</div>
+          <span class="section-tag">1 Credit</span>
+        </div>
+
+        <div class="field-group">
+          <label for="rslKeyPrefix">Tipe Key</label>
+          <div class="glass-input-wrap select-caret">
+            <select id="rslKeyPrefix">
+              <option value="SENXIT-VIP-">SENXIT-VIP-XXXX</option>
+              <option value="SENXIT-FREE-">SENXIT-FREE-XXXX</option>
+            </select>
+            <i class="fa-solid fa-tags"></i>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="rslCustomCode">Custom Key (Opsional)</label>
+          <div class="glass-input-wrap with-inline-btn">
+            <input type="text" id="rslCustomCode" placeholder="PIKII (Kosongkan jika acak)" autocomplete="off">
+            <i class="fa-solid fa-terminal"></i>
+            <button class="inline-glass-btn" type="button" onclick="copyField('rslCustomCode')">COPY</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="rslDuration">Masa Aktif (Hari)</label>
+          <div class="glass-input-wrap">
+            <input type="number" id="rslDuration" placeholder="30" value="30" min="1" max="40" oninput="clampResellerDuration(this)">
+            <i class="fa-solid fa-clock"></i>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="rslMaxDevice">Max Device</label>
+          <div class="glass-input-wrap">
+            <input type="number" id="rslMaxDevice" placeholder="1" value="1" min="1">
+            <i class="fa-solid fa-mobile-screen"></i>
+          </div>
+
+          <label class="feature-glass-tile" id="rslUnlimDevBox" for="rslUnlimitedDevice">
+            <div class="tile-left">
+              <div class="tile-icon-box"><i class="fa-solid fa-infinity"></i></div>
+              <div class="tile-texts">
+                <span class="tile-title">Unlimited Device</span>
+                <span class="tile-desc">Izinkan login tanpa batas perangkat.</span>
+              </div>
+            </div>
+            <div class="pill-switch">
+              <input type="checkbox" id="rslUnlimitedDevice" onchange="toggleResellerUnlimitedDevice()">
+              <span class="pill-slider"></span>
+            </div>
+          </label>
+        </div>
+
+        <button type="button" id="btnGenerateByReseller" class="btn-primary-glass" onclick="createKeyAsReseller()">
+          <i class="fa-solid fa-bolt"></i>
+          <span>Generate User Key</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- TAB 2: EDIT KEY -->
+    <section id="tabEditView" class="glass-panel hidden">
+      <div class="panel-content">
+        <div class="section-header-row no-top-pad">
+          <div class="section-bar-title">Edit User Key</div>
+          <span class="section-tag">Max 40 Hari</span>
+        </div>
+
+        <div class="field-group">
+          <label for="editTargetKeyInput">Key User Anda</label>
+          <div class="glass-input-wrap with-inline-btn">
+            <input type="text" id="editTargetKeyInput" placeholder="SENXIT-VIP-XXXX" autocomplete="off">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <button class="inline-glass-btn" type="button" onclick="checkResellerKey()">CEK</button>
+          </div>
+        </div>
+
+        <div id="resellerEditFormSection" class="hidden form-stack">
+          <div class="info-glass-box">
+            <div class="info-glass-row">
+              <strong>Status Saat Ini</strong>
+              <span id="rslEditCurrentStatus" class="val-green">-</span>
+            </div>
+            <div class="info-glass-row">
+              <strong>Expired Saat Ini</strong>
+              <span id="rslEditCurrentExp" class="val-bold">-</span>
+            </div>
+            <div class="info-glass-row">
+              <strong>Max Device Saat Ini</strong>
+              <span id="rslEditCurrentMaxDev" class="val-mint">-</span>
+            </div>
+            <div class="info-glass-row">
+              <strong>Perangkat Terhubung</strong>
+              <span id="rslEditCurrentDevCount" class="val-sec">0</span>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="rslEditStatus">Ubah Status Key</label>
+            <div class="glass-input-wrap select-caret">
+              <select id="rslEditStatus">
+                <option value="active">UNBANNED</option>
+                <option value="expired">BAND</option>
+              </select>
+              <i class="fa-solid fa-toggle-on"></i>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="rslEditDurationDays">Masa Aktif (Hari) — Maksimal 40 Hari</label>
+            <div class="glass-input-wrap">
+              <input type="number" id="rslEditDurationDays" placeholder="30" value="30" min="1" max="40" oninput="clampResellerDuration(this)">
+              <i class="fa-solid fa-clock"></i>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="rslEditMaxDevice">Max Device</label>
+            <div class="glass-input-wrap">
+              <input type="number" id="rslEditMaxDevice" placeholder="1" value="1" min="1">
+              <i class="fa-solid fa-mobile-screen"></i>
+            </div>
+
+            <label class="feature-glass-tile" id="rslEditUnlimDevBox" for="rslEditUnlimitedDevice">
+              <div class="tile-left">
+                <div class="tile-icon-box"><i class="fa-solid fa-infinity"></i></div>
+                <div class="tile-texts">
+                  <span class="tile-title">Unlimited Device</span>
+                  <span class="tile-desc">Izinkan login tanpa batas perangkat.</span>
+                </div>
+              </div>
+              <div class="pill-switch">
+                <input type="checkbox" id="rslEditUnlimitedDevice" onchange="toggleResellerEditUnlimitedDevice()">
+                <span class="pill-slider"></span>
+              </div>
+            </label>
+          </div>
+
+          <button type="button" id="btnSaveResellerKeyEdit" class="btn-primary-glass" onclick="saveResellerKeyEdit()">
+            <i class="fa-solid fa-floppy-disk"></i>
+            <span>Simpan Perubahan Key</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: RIWAYAT KEY -->
+    <section id="tabHistoryView" class="glass-panel hidden">
+      <div class="panel-content">
+        <div class="section-header-row no-top-pad">
+          <div class="section-bar-title">Riwayat Key Saya</div>
+          <span class="section-tag">History</span>
+        </div>
+
+        <div class="glass-input-wrap">
+          <input type="text" id="searchMyKeyFilter" placeholder="Cari key yang Anda buat..." onkeyup="renderMyKeys()" autocomplete="off">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </div>
+
+        <div id="myKeyListContainer" class="key-cards-list">
+          <div class="empty-state">Belum ada key yang dibuat.</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- BOTTOM GLASS NAV -->
+  <nav id="resellerBottomNav" class="glass-bottom-nav hidden">
+    <button type="button" class="glass-nav-btn active" id="navBtnCreate" onclick="switchResellerTab('CREATE')">
+      <i class="fa-solid fa-plus-circle"></i>
+      <span>Create</span>
+    </button>
+    <button type="button" class="glass-nav-btn" id="navBtnEdit" onclick="switchResellerTab('EDIT')">
+      <i class="fa-solid fa-sliders"></i>
+      <span>Edit</span>
+    </button>
+    <button type="button" class="glass-nav-btn" id="navBtnHistory" onclick="switchResellerTab('HISTORY')">
+      <i class="fa-solid fa-layer-group"></i>
+      <span>Riwayat</span>
+    </button>
+  </nav>
+
+  <!-- MODAL -->
+  <div id="customModal" class="modal-backdrop">
+    <div class="modal-glass-card">
+      <div id="modalIconContainer" class="modal-icon-ring">
+        <i id="modalIconClass" class="fa-solid fa-circle-check"></i>
+      </div>
+      <h3 id="modalTitleText" class="modal-heading">Berhasil!</h3>
+      <p id="modalSubText" class="modal-desc">Key berhasil dibuat.</p>
+      <div id="modalKeyBoxWrapper" class="modal-key-preview hidden" title="Ketuk untuk menyalin">
+        <span id="keyTextModal">SENXIT-VIP-XXXXX</span>
+      </div>
+      <div id="modalActionButtons" class="modal-btn-group"></div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
